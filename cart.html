@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your cart — PlayerHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body data-page="cart">
+<header id="siteHeader"></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <span class="mono eyebrow">Checkout</span>
+  <h1 class="display">Your cart</h1>
+  <p>Review your selected sports gear.</p>
+</div></div>
+<div class="wrap">
+  <div class="cart-grid">
+    <div class="lines" id="cartItems"></div>
+    <aside class="summary" id="summary">
+      <h2 class="display">Order summary</h2>
+      <div class="sum-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <div class="sum-row"><span>Shipping</span><span id="shipping">₹0</span></div>
+      <div class="sum-row total"><span>Total</span><span id="total">₹0</span></div>
+      <button class="btn signal block" id="checkout" style="margin-top:24px">Proceed to checkout <span class="arrow">→</span></button>
+      <p class="note" id="shipNote">Free shipping above ₹999</p>
+    </aside>
+  </div>
+</div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const {PRODUCTS,inr,getCart,setCart,toast,esc}=PH;
+  const box=document.getElementById('cartItems');
+
+  function render(){
+    const cart=getCart().filter(l=>PRODUCTS.some(p=>p.id===l.id));
+    let sub=0;
+    if(!cart.length){
+      box.innerHTML=`<div class="cart-empty"><div class="display">Bench is empty</div><p>You haven't added anything yet.</p><a class="btn" href="product.html">Shop now <span class="arrow">→</span></a></div>`;
+    }else{
+      box.innerHTML=cart.map(l=>{
+        const p=PRODUCTS.find(x=>x.id===l.id);const amt=p.price*l.quantity;sub+=amt;
+        const sz=l.size||'';
+        return `<div class="line">
+          <a href="product-details.html?id=${p.id}"><img src="${p.image}" alt="${esc(p.name)}"></a>
+          <div>
+            <h3>${esc(p.name)}</h3>
+            <div class="meta">${sz?'Size '+esc(sz):'One size'} · ${inr(p.price)} each</div>
+            <div class="row">
+              <div class="qty"><button data-act="dec" data-id="${p.id}" data-size="${esc(sz)}" aria-label="Decrease">−</button><span>${l.quantity}</span><button data-act="inc" data-id="${p.id}" data-size="${esc(sz)}" aria-label="Increase">+</button></div>
+              <button class="remove" data-act="rm" data-id="${p.id}" data-size="${esc(sz)}">Remove</button>
+            </div>
+          </div>
+          <div class="amt">${inr(amt)}</div>
+        </div>`;}).join('');
+    }
+    const ship=sub===0||sub>=999?0:99;
+    document.getElementById('subtotal').textContent=inr(sub);
+    document.getElementById('shipping').innerHTML=ship===0?'<span class="free">Free</span>':inr(ship);
+    document.getElementById('total').textContent=inr(sub+ship);
+    document.getElementById('shipNote').textContent=sub>0&&sub<999?'Add '+inr(999-sub)+' more for free shipping':'Free shipping above ₹999';
+  }
+
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const id=Number(b.dataset.id),size=b.dataset.size;
+    let cart=getCart();
+    const line=cart.find(l=>l.id===id&&(l.size||'')===size);
+    if(!line)return;
+    if(b.dataset.act==='inc')line.quantity++;
+    if(b.dataset.act==='dec')line.quantity--;
+    if(b.dataset.act==='rm')line.quantity=0;
+    setCart(cart.filter(l=>l.quantity>0));
+    render();
+  });
+  document.getElementById('checkout').onclick=()=>{
+    toast(getCart().length?'Checkout page will be connected next':'Your cart is empty');
+  };
+  render();
+});
+</script>
+
+<footer id="siteFooter"></footer>
+</body>
+</html>

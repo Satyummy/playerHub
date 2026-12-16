@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayerHub — Sports kit, boots and balls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body data-page="home">
+<header id="siteHeader"></header>
+
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <span class="mono" style="color:var(--mute)">PlayerHub / Sports store</span>
+    <div>
+      <h1 class="display">Own<br>the <span>game.</span></h1>
+    </div>
+    <div class="hero-foot">
+      <p>Football jerseys, footwear, balls and training gear. Priced in rupees, shipped free above ₹999.</p>
+      <a class="btn" href="product.html">Shop the range <span class="arrow">→</span></a>
+    </div>
+  </div>
+  <div class="hero-img">
+    <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1400" alt="Footballer in a club jersey">
+    <div class="big-no" aria-hidden="true">10</div>
+    <div class="tag"><span class="mono">New in</span><div class="display">Football Club Jersey</div></div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section-head">
+    <div><span class="mono">01 — Browse</span><h2 class="display">By category</h2></div>
+    <a class="link-arrow" href="category.html">All categories <span class="arrow">→</span></a>
+  </div>
+  <div class="cat-list" id="catList"></div>
+</section>
+
+<section class="section wrap">
+  <div class="section-head">
+    <div><span class="mono">02 — The range</span><h2 class="display">In the kit room</h2></div>
+    <a class="link-arrow" href="product.html">View all <span class="arrow">→</span></a>
+  </div>
+  <div class="grid" id="featured"></div>
+
+  <div class="facts">
+    <div><div class="display">₹999+</div><p>Orders above this ship free, anywhere we deliver.</p></div>
+    <div><div class="display">S – XL</div><p>Jerseys and footwear come in four sizes. Pick yours on the product page.</p></div>
+    <div><div class="display">8 lines</div><p>A small range, picked on purpose. No endless scroll.</p></div>
+  </div>
+</section>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const {PRODUCTS,CATEGORIES,card,pad,bindCardButtons}=PH;
+  document.getElementById('catList').innerHTML=CATEGORIES.map((c,i)=>{
+    const items=PRODUCTS.filter(p=>p.category===c.key);
+    return `<a class="cat-row" href="product.html?category=${c.key}">
+      <span class="n">${pad(i+1)}</span><span class="t">${c.label}</span>
+      <span class="c">${items.length} items</span>
+      <span class="thumb"><img src="${items[0].image}" alt="" loading="lazy"></span></a>`;
+  }).join('');
+  document.getElementById('featured').innerHTML=PRODUCTS.map(card).join('');
+  bindCardButtons();
+});
+</script>
+
+<footer id="siteFooter"></footer>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop — PlayerHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body data-page="shop">
+<header id="siteHeader"></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <span class="mono eyebrow">PlayerHub store</span>
+  <h1 class="display" id="heading">All products</h1>
+  <p>Find your gear and get ready to own the game.</p>
+</div></div>
+<div class="wrap">
+  <div class="toolbar">
+    <div class="chips" id="filters"></div>
+    <div class="controls">
+      <input id="searchInput" class="field" type="search" placeholder="Search products" aria-label="Search products">
+      <select id="sortSelect" class="field" aria-label="Sort">
+        <option value="default">Sort by</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
+    </div>
+  </div>
+  <p class="count" id="resultCount"></p>
+  <div class="grid" id="productGrid"></div>
+</div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const {PRODUCTS,CATEGORIES,card,bindCardButtons}=PH;
+  const params=new URLSearchParams(location.search);
+  let active=CATEGORIES.some(c=>c.key===params.get('category'))?params.get('category'):'all';
+  const input=document.getElementById('searchInput');
+  input.value=params.get('q')||params.get('search')||'';
+  const sort=document.getElementById('sortSelect');
+  const grid=document.getElementById('productGrid');
+  const filters=document.getElementById('filters');
+  const tabs=[{key:'all',label:'All'},...CATEGORIES];
+
+  function chips(){
+    filters.innerHTML=tabs.map(t=>`<button class="chip" data-k="${t.key}" aria-pressed="${t.key===active}">${t.label}</button>`).join('');
+  }
+  function render(){
+    const q=input.value.trim().toLowerCase();
+    let list=PRODUCTS.filter(p=>(active==='all'||p.category===active)&&p.name.toLowerCase().includes(q));
+    if(sort.value==='low')list.sort((a,b)=>a.price-b.price);
+    if(sort.value==='high')list.sort((a,b)=>b.price-a.price);
+    const cat=CATEGORIES.find(c=>c.key===active);
+    document.getElementById('heading').textContent=cat?cat.label:'All products';
+    document.getElementById('resultCount').textContent=list.length+(list.length===1?' product':' products');
+    grid.innerHTML=list.length?list.map(card).join(''):
+      `<div class="empty"><div class="display">Nothing here</div><p>No products match that search.</p><button class="btn" id="reset">Clear filters</button></div>`;
+    const r=document.getElementById('reset');
+    if(r)r.onclick=()=>{active='all';input.value='';sort.value='default';chips();render();};
+  }
+  filters.addEventListener('click',e=>{
+    const b=e.target.closest('.chip');if(!b)return;
+    active=b.dataset.k;chips();render();
+  });
+  input.addEventListener('input',render);
+  sort.addEventListener('change',render);
+  bindCardButtons();chips();render();
+});
+</script>
+
+<footer id="siteFooter"></footer>
+</body>
+</html>

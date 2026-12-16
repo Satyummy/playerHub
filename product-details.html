@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product details — PlayerHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body data-page="shop">
+<header id="siteHeader"></header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a><i>/</i><a href="product.html">Shop</a><i>/</i><span id="crumbName">Details</span></div>
+  <div class="detail">
+    <div class="photo"><img id="productImage" src="" alt=""><span class="no" id="productNo"></span></div>
+    <div>
+      <span class="mono eyebrow" id="productCategory"></span>
+      <h1 class="display" id="productName"></h1>
+      <div class="price"><span id="productPrice"></span><small>Incl. taxes</small></div>
+      <p class="lede">Built for people who want comfort, performance and a bit of style when the whistle goes. Get ready for your next game with PlayerHub.</p>
+
+      <div class="opt" id="sizeSection" hidden>
+        <div class="opt-label"><span>Select size</span><span style="color:var(--mute)">S – XL</span></div>
+        <div class="sizes" id="sizes">
+          <button class="size" aria-pressed="false">S</button>
+          <button class="size" aria-pressed="false">M</button>
+          <button class="size" aria-pressed="false">L</button>
+          <button class="size" aria-pressed="false">XL</button>
+        </div>
+        <p class="err" id="sizeError" hidden>Please select a size.</p>
+      </div>
+
+      <div class="opt">
+        <div class="opt-label"><span>Quantity</span></div>
+        <div class="qty"><button id="minus" aria-label="Decrease">−</button><span id="quantity">1</span><button id="plus" aria-label="Increase">+</button></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn signal block" id="addButton">Add to cart <span class="arrow">→</span></button>
+        <a class="btn ghost block" href="cart.html">View cart</a>
+      </div>
+
+      <dl class="spec">
+        <div><dt>Free shipping</dt><dd>Above ₹999</dd></div>
+        <div><dt>Category</dt><dd id="specCat"></dd></div>
+        <div><dt>Item no.</dt><dd id="specNo"></dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:84px">
+    <div class="section-head"><div><span class="mono">More like this</span><h2 class="display">Keep browsing</h2></div></div>
+    <div class="grid" id="related"></div>
+  </div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const {PRODUCTS,CATEGORIES,inr,pad,addToCart,toast,card,bindCardButtons}=PH;
+  const id=Number(new URLSearchParams(location.search).get('id'));
+  const p=PRODUCTS.find(x=>x.id===id)||PRODUCTS[0];
+  const cat=CATEGORIES.find(c=>c.key===p.category);
+  document.title=p.name+' — PlayerHub';
+  const img=document.getElementById('productImage');img.src=p.image;img.alt=p.name;
+  document.getElementById('productName').textContent=p.name;
+  document.getElementById('crumbName').textContent=p.name;
+  document.getElementById('productCategory').textContent=cat.label;
+  document.getElementById('specCat').textContent=cat.label;
+  document.getElementById('productNo').textContent='No. '+pad(p.id);
+  document.getElementById('specNo').textContent=pad(p.id);
+  document.getElementById('productPrice').textContent=inr(p.price);
+  const sized=p.category==='jersey'||p.category==='shoes';
+  if(sized)document.getElementById('sizeSection').hidden=false;
+
+  let qty=1,size='';
+  const q=document.getElementById('quantity');
+  document.getElementById('minus').onclick=()=>{qty=Math.max(1,qty-1);q.textContent=qty;};
+  document.getElementById('plus').onclick=()=>{qty++;q.textContent=qty;};
+  const sizeBtns=[...document.querySelectorAll('.size')];
+  sizeBtns.forEach(b=>b.onclick=()=>{
+    size=b.textContent;
+    sizeBtns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.getElementById('sizeError').hidden=true;
+  });
+  document.getElementById('addButton').onclick=()=>{
+    if(sized&&!size){document.getElementById('sizeError').hidden=false;document.getElementById('sizeSection').scrollIntoView({behavior:'smooth',block:'center'});return;}
+    addToCart(p.id,qty,size);
+    toast(p.name+(size?' ('+size+')':'')+' added',true);
+  };
+  const rel=PRODUCTS.filter(x=>x.id!==p.id&&x.category===p.category);
+  const more=[...rel,...PRODUCTS.filter(x=>x.id!==p.id&&x.category!==p.category)].slice(0,4);
+  document.getElementById('related').innerHTML=more.map(card).join('');
+  bindCardButtons();
+});
+</script>
+
+<footer id="siteFooter"></footer>
+</body>
+</html>

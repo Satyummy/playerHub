@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categories — PlayerHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body data-page="categories">
+<header id="siteHeader"></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <span class="mono eyebrow">Explore PlayerHub</span>
+  <h1 class="display">Shop by<br>category</h1>
+  <p>Everything you need to perform at your best, split into four.</p>
+</div></div>
+<div class="wrap"><div class="tiles" id="tiles"></div></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const {PRODUCTS,CATEGORIES}=PH;
+  const img={jersey:'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1200',shoes:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200',football:'https://images.unsplash.com/photo-1614632537190-23e4146777db?w=1200',equipment:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200'};
+  document.getElementById('tiles').innerHTML=CATEGORIES.map(c=>{
+    const n=PRODUCTS.filter(p=>p.category===c.key).length;
+    return `<a class="tile" href="product.html?category=${c.key}">
+      <img src="${img[c.key]}" alt="${c.label}" loading="lazy">
+      <div class="meta"><div><span class="mono">${n} items</span><h2 class="display">${c.label}</h2></div><span class="go">→</span></div></a>`;
+  }).join('');
+});
+</script>
+
+<footer id="siteFooter"></footer>
+</body>
+</html>
